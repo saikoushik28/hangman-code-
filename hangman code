@@ -1,0 +1,133 @@
+import random
+
+# Load high score from file
+try:
+    with open("highscore.txt", "r") as file:
+        high_score = int(file.read())
+except:
+    high_score = 0
+
+# Word list
+word_list = ["apple", "banana", "grape", "mango", "orange"]
+
+# Random word selection
+word = random.choice(word_list)
+
+# Game variables
+guessed_letters = []
+display = ["_"] * len(word)
+attempts = 6
+score = 0
+
+# Hangman stages
+stages = [
+    """
+       ------
+       |    |
+       |
+       |
+       |
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |
+       |
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |    |
+       |
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |   /|
+       |
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |   /|\\
+       |
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |   /|\\
+       |   /
+       |
+    """,
+    """
+       ------
+       |    |
+       |    O
+       |   /|\\
+       |   / \\
+       |
+    """
+]
+
+print("Welcome to Hangman!")
+print("High Score:", high_score)
+print("Guess the word letter by letter.\n")
+
+# Game loop
+while attempts > 0 and "_" in display:
+    print(stages[6 - attempts])
+    print("Word:", " ".join(display))
+    print("Guessed letters:", guessed_letters)
+    print("Attempts left:", attempts)
+    print("Score:", score)
+
+    guess = input("Enter a letter: ").lower()
+
+    if len(guess) != 1 or not guess.isalpha():
+        print("Please enter a valid letter.\n")
+        continue
+
+    if guess in guessed_letters:
+        print("Already guessed.\n")
+        continue
+
+    guessed_letters.append(guess)
+
+    if guess in word:
+        print("Correct!\n")
+        score += 10
+        for i in range(len(word)):
+            if word[i] == guess:
+                display[i] = guess
+    else:
+        attempts -= 1
+        score -= 5
+        print("Wrong!\n")
+
+# Final result
+if "_" not in display:
+    score += 20
+    print("You won! Word was:", word)
+else:
+    print(stages[6])
+    print("You lost! Word was:", word)
+
+print("Final Score:", score)
+
+# Update high score
+if score > high_score:
+    print("New High Score!")
+    with open("highscore.txt", "w") as file:
+        file.write(str(score))
+else:
+    print("High Score remains:", high_score)
